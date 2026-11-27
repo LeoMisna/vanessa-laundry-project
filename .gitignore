@@ -1,0 +1,35 @@
+
+# Environment dan kredensial
+.env
+.env.*
+!.env.example
+
+# Binary dan hasil build Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+/bin/
+/build/
+
+# IDE dan editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Log
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
