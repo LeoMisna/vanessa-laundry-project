@@ -233,3 +233,26 @@ Setiap anggota sebaiknya membuat perubahan pada file milik fiturnya. Jika perlu 
 ## 9. Status struktur
 
 Folder `internal/` merupakan kerangka organisasi kode. File implementasi perlu dibuat bertahap dan disepakati tim. Setelah pemindahan file atau perubahan package, jalankan `go test ./...` dan pastikan aplikasi tetap dapat dijalankan. Jangan memindahkan seluruh kode sekaligus tanpa mengubah deklarasi package dan import path yang terkait.
+
+## 10. Integrasi UC07 — Daftar Order
+
+Komponen UC07 tersedia di `internal/model`, `internal/repository`,
+`internal/service`, dan `internal/handler`. Template daftar dan detail ada di
+`templates/pages`; stylesheet ada di `static/css/orders.css`.
+
+Saat entry point server tersedia, buat repository dengan koneksi MySQL/MariaDB
+yang mengaktifkan `parseTime=true`, lalu rangkai service dan handler. Muat kedua
+template dan daftarkan route dengan middleware autentikasi pemilik yang sudah
+digunakan aplikasi:
+
+```go
+handler.RegisterOrderRoutes(mux, orderHandler, ownerAuthMiddleware)
+```
+
+`RegisterOrderRoutes` sengaja mewajibkan middleware dari pemanggil untuk kedua
+route (`GET /orders` dan `GET /orders/detail`). Implementasi UC07 tidak
+mendefinisikan autentikasi baru. Kerangka saat ini belum menyediakan
+`cmd/server/main.go`, middleware autentikasi, atau server file statis, sehingga
+pemasangan ke server dan uji browser perlu dilakukan setelah fondasi tersebut
+tersedia. Filter daftar memakai `q`, `status`, `from`, dan `to`; rentang tanggal
+menyaring berdasarkan tanggal masuk order.

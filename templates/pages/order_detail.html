@@ -1,0 +1,92 @@
+{{define "order-detail"}}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detail {{.Number}} | Vanessa Laundry</title>
+  <link rel="stylesheet" href="/static/css/orders.css">
+</head>
+<body>
+  <main class="page">
+    <a class="text-link back-link" href="/orders">← Kembali ke daftar order</a>
+    <header class="page-header detail-header">
+      <div>
+        <p class="eyebrow">Detail order</p>
+        <h1>{{.Number}}</h1>
+        <p class="muted">Masuk {{.EntryDate.Format "02 Jan 2006"}} · Estimasi {{.EstimatedDate.Format "02 Jan 2006"}}</p>
+      </div>
+      <span class="badge">{{.Status}}</span>
+    </header>
+
+    <div class="detail-grid">
+      <section class="panel">
+        <h2>Data pelanggan</h2>
+        <dl class="facts">
+          <dt>Nama</dt><dd>{{.CustomerName}}</dd>
+          <dt>Nomor telepon</dt><dd>{{.CustomerPhone}}</dd>
+          <dt>Alamat</dt><dd>{{if .CustomerAddress}}{{.CustomerAddress}}{{else}}—{{end}}</dd>
+          <dt>Catatan order</dt><dd>{{if .Notes}}{{.Notes}}{{else}}—{{end}}</dd>
+        </dl>
+      </section>
+      <section class="panel">
+        <h2>Tagihan</h2>
+        <dl class="facts">
+          <dt>Total tagihan</dt><dd>Rp {{.TotalAmount}}</dd>
+          <dt>Total dibayar</dt><dd>Rp {{.PaidAmount}}</dd>
+          <dt>Sisa tagihan</dt><dd class="amount-due">Rp {{.Outstanding}}</dd>
+          <dt>Status pembayaran</dt><dd><span class="badge badge-payment">{{.PaymentStatus}}</span></dd>
+        </dl>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Rincian layanan</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Layanan</th><th>Jumlah</th><th>Harga satuan</th><th>Subtotal</th></tr></thead>
+          <tbody>
+            {{range .Lines}}
+              <tr><td>{{.ServiceName}}</td><td>{{.Quantity}}</td><td>Rp {{.UnitPrice}}</td><td>Rp {{.Subtotal}}</td></tr>
+            {{else}}
+              <tr><td class="empty-state" colspan="4">Belum ada rincian layanan.</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="detail-grid">
+      <section class="panel">
+        <h2>Riwayat status</h2>
+        <ol class="timeline">
+          {{range .StatusHistory}}
+            <li>
+              <span class="timeline-marker"></span>
+              <div><strong>{{.Status}}</strong><span class="subtext">{{.Time.Format "02 Jan 2006, 15:04"}} · {{.User}}</span></div>
+            </li>
+          {{else}}
+            <li class="muted">Riwayat status belum tersedia.</li>
+          {{end}}
+        </ol>
+      </section>
+      <section class="panel">
+        <h2>Riwayat pembayaran</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Metode</th><th>Jumlah</th><th>Dicatat oleh</th></tr></thead>
+            <tbody>
+              {{range .Payments}}
+                <tr><td>{{.Date.Format "02 Jan 2006"}}</td><td>{{.Method}}</td><td>Rp {{.Amount}}</td><td>{{.User}}</td></tr>
+              {{else}}
+                <tr><td class="empty-state" colspan="4">Belum ada pembayaran.</td></tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
+{{end}}

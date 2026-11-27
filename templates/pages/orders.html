@@ -1,0 +1,87 @@
+{{define "orders"}}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar Order | Vanessa Laundry</title>
+  <link rel="stylesheet" href="/static/css/orders.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Vanessa Laundry</p>
+        <h1>Daftar Order</h1>
+        <p class="muted">Pantau antrean cucian, status, dan pembayaran.</p>
+      </div>
+    </header>
+
+    <form class="filters" method="get" action="/orders">
+      <label class="search-field">
+        Cari order
+        <input type="search" name="q" value="{{.Filter.Search}}" placeholder="Nama, nomor order, atau telepon">
+      </label>
+      <label>
+        Status laundry
+        <select name="status">
+          <option value="">Semua status</option>
+          <option value="Diterima" {{if eq .Filter.Status "Diterima"}}selected{{end}}>Diterima</option>
+          <option value="Dicuci" {{if eq .Filter.Status "Dicuci"}}selected{{end}}>Dicuci</option>
+          <option value="Dijemur/Disetrika" {{if eq .Filter.Status "Dijemur/Disetrika"}}selected{{end}}>Dijemur/Disetrika</option>
+          <option value="Siap Diambil/Diantar" {{if eq .Filter.Status "Siap Diambil/Diantar"}}selected{{end}}>Siap Diambil/Diantar</option>
+          <option value="Selesai" {{if eq .Filter.Status "Selesai"}}selected{{end}}>Selesai</option>
+        </select>
+      </label>
+      <label>
+        Tanggal masuk dari
+        <input type="date" name="from" value="{{.Filter.DateFrom}}">
+      </label>
+      <label>
+        Sampai
+        <input type="date" name="to" value="{{.Filter.DateTo}}">
+      </label>
+      <div class="filter-actions">
+        <button type="submit">Terapkan</button>
+        <a class="button button-secondary" href="/orders">Reset</a>
+      </div>
+    </form>
+
+    <section class="table-card" aria-label="Daftar order">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Nomor order</th>
+              <th>Pelanggan</th>
+              <th>Layanan</th>
+              <th>Tanggal masuk</th>
+              <th>Estimasi selesai</th>
+              <th>Status laundry</th>
+              <th>Status pembayaran</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Orders}}
+              <tr>
+                <td class="order-number">{{.Number}}</td>
+                <td><strong>{{.CustomerName}}</strong><span class="subtext">{{.CustomerPhone}}</span></td>
+                <td>{{.Services}}</td>
+                <td>{{.EntryDate.Format "02 Jan 2006"}}</td>
+                <td>{{.EstimatedDate.Format "02 Jan 2006"}}</td>
+                <td><span class="badge">{{.Status}}</span></td>
+                <td><span class="badge badge-payment">{{.PaymentStatus}}</span></td>
+                <td><a class="text-link" href="/orders/detail?id={{.ID}}">Detail order</a></td>
+              </tr>
+            {{else}}
+              <tr><td class="empty-state" colspan="8">Belum ada order yang cocok dengan filter.</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+{{end}}
