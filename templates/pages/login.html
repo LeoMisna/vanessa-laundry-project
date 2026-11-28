@@ -2,7 +2,7 @@
 <section class="login-card">
   <h1>Masuk</h1>
   <p>Gunakan akun pemilik untuk mengakses sistem.</p>
-  <form method="post" action="/login" class="form-stack">
+  <form method="post" action="/login" class="form-stack" data-submit-feedback>
     <input type="hidden" name="csrf" value="{{.Data.CSRF}}">
     <label>Username
       <input name="username" autocomplete="username" required maxlength="30">

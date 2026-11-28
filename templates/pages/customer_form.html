@@ -1,6 +1,6 @@
 {{define "content"}}
 <div class="page-heading"><div><h1>{{if .Data.Editing}}Ubah Pelanggan{{else}}Pelanggan Baru{{end}}</h1></div></div>
-<form method="post" action="{{if .Data.Editing}}/customers/{{.Data.Customer.ID}}{{else}}/customers{{end}}" class="form-stack">
+<form method="post" action="{{if .Data.Editing}}/customers/{{.Data.Customer.ID}}{{else}}/customers{{end}}" class="form-stack" data-submit-feedback>
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <label>Nama<input name="name" value="{{.Data.Customer.Name}}" maxlength="80" required></label>
   <label>Nomor telepon<input name="phone" value="{{.Data.Customer.Phone}}" maxlength="16" required></label>

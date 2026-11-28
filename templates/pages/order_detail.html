@@ -15,8 +15,8 @@
     <dt>Estimasi selesai</dt><dd>{{date .Data.EstimatedAt}}</dd>
     <dt>Metode serah</dt><dd>{{.Data.Delivery}}</dd>
     {{if eq .Data.Delivery "Antar"}}<dt>Alamat antar</dt><dd>{{.Data.DeliveryAddr}}</dd>{{end}}
-    <dt>Status order</dt><dd><span class="status">{{.Data.Status}}</span></dd>
-    <dt>Status pembayaran</dt><dd>{{paymentStatus .Data}}</dd>
+    <dt>Status order</dt><dd><span class="status {{orderStatusClass .Data.Status}}">{{.Data.Status}}</span></dd>
+    <dt>Status pembayaran</dt><dd><span class="status {{paymentStatusClass .Data}}">{{paymentStatus .Data}}</span></dd>
     <dt>Total tagihan</dt><dd>{{money .Data.Total}}</dd>
     <dt>Dibayar</dt><dd>{{money .Data.Paid}}</dd>
     <dt>Sisa tagihan</dt><dd>{{money (remaining .Data)}}</dd>

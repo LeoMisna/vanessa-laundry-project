@@ -167,6 +167,10 @@ func TestOperationalTemplatesRenderWithPopulatedData(t *testing.T) {
 	if !strings.Contains(detail.String(), `value="6000"`) {
 		t.Fatal("nilai pembayaran awal harus sama dengan sisa tagihan")
 	}
+	if !strings.Contains(detail.String(), `class="status status-washing"`) ||
+		!strings.Contains(detail.String(), `class="status status-partial"`) {
+		t.Fatal("status order dan pembayaran harus memiliki penanda visual berbeda")
+	}
 }
 
 func TestReportDateRange(t *testing.T) {
@@ -186,6 +190,34 @@ func TestReportDateRange(t *testing.T) {
 	}
 	if _, _, err := reportDateRange("unknown", "", ""); err == nil {
 		t.Fatal("periode tidak dikenal harus ditolak")
+	}
+}
+
+func TestExpenseDateRange(t *testing.T) {
+	today := helper.BusinessDate(time.Now())
+	from, to, err := expenseDateRange("", "")
+	if err != nil {
+		t.Fatalf("rentang pengeluaran default: %v", err)
+	}
+	expectedFrom := time.Date(today.Year(), today.Month(), 1, 0, 0, 0, 0, today.Location()).Format("2006-01-02")
+	if from != expectedFrom || to != today.Format("2006-01-02") {
+		t.Fatalf("rentang default = %q sampai %q; ingin %q sampai %q", from, to, expectedFrom, today.Format("2006-01-02"))
+	}
+	from, to, err = expenseDateRange("2026-11-01", "2026-11-28")
+	if err != nil || from != "2026-11-01" || to != "2026-11-28" {
+		t.Fatalf("rentang khusus = %q sampai %q, %v", from, to, err)
+	}
+	for _, test := range []struct {
+		from string
+		to   string
+	}{
+		{"2026-02-30", "2026-03-01"},
+		{"2026-11-29", "2026-11-28"},
+		{"", "2026-11-28"},
+	} {
+		if _, _, err := expenseDateRange(test.from, test.to); err == nil {
+			t.Errorf("rentang %q sampai %q harus ditolak", test.from, test.to)
+		}
 	}
 }
 

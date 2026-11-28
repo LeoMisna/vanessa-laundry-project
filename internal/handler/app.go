@@ -68,6 +68,32 @@ func New(auth *service.Auth, master *repository.Master, orders *repository.Order
 		"paymentStatus": func(order model.Order) string {
 			return helper.PaymentStatus(order.Total, order.Paid)
 		},
+		"paymentStatusClass": func(order model.Order) string {
+			switch helper.PaymentStatus(order.Total, order.Paid) {
+			case "Belum Bayar":
+				return "status-unpaid"
+			case "Sebagian":
+				return "status-partial"
+			default:
+				return "status-paid"
+			}
+		},
+		"orderStatusClass": func(status string) string {
+			switch status {
+			case "Diterima":
+				return "status-received"
+			case "Dicuci":
+				return "status-washing"
+			case "Dijemur/Disetrika":
+				return "status-finishing"
+			case "Siap Diambil/Diantar":
+				return "status-ready"
+			case "Selesai":
+				return "status-complete"
+			default:
+				return ""
+			}
+		},
 		"nextStatus": func(status string) string {
 			next, err := nextOrderStatus(status)
 			if err != nil {

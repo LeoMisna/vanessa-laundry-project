@@ -95,20 +95,23 @@ func TestPaymentStatusAndRemainingBalance(t *testing.T) {
 
 func TestMachineServiceRecommendationThreshold(t *testing.T) {
 	tests := []struct {
-		cost  int64
-		price int64
-		want  string
-		ok    bool
+		cost      int64
+		price     int64
+		threshold int64
+		want      string
+		ok        bool
 	}{
-		{5000, 10000, "Layak diservis", true},
-		{5001, 10000, "Pertimbangkan beli baru", true},
-		{0, 0, "Belum dapat dinilai: harga beli belum dicatat", false},
+		{5000, 10000, DefaultMachineServiceThreshold, "Layak diservis", true},
+		{5001, 10000, DefaultMachineServiceThreshold, "Pertimbangkan beli baru", true},
+		{6000, 10000, 60, "Layak diservis", true},
+		{6001, 10000, 60, "Pertimbangkan beli baru", true},
+		{0, 0, DefaultMachineServiceThreshold, "Belum dapat dinilai: harga beli belum dicatat", false},
 	}
 	for _, test := range tests {
-		_, got, ok := MachineServiceRecommendation(test.cost, test.price)
+		_, got, ok := MachineServiceRecommendation(test.cost, test.price, test.threshold)
 		if got != test.want || ok != test.ok {
-			t.Errorf("MachineServiceRecommendation(%d, %d) = %q, %t; want %q, %t",
-				test.cost, test.price, got, ok, test.want, test.ok)
+			t.Errorf("MachineServiceRecommendation(%d, %d, %d) = %q, %t; want %q, %t",
+				test.cost, test.price, test.threshold, got, ok, test.want, test.ok)
 		}
 	}
 }

@@ -10,6 +10,7 @@ body { margin: 0; min-height: 100vh; }
 a { color: LinkText; }
 button, input, select, textarea { font: inherit; }
 button, .button { cursor: pointer; }
+button, .button { min-height: 2.75rem; }
 
 .topbar {
   align-items: center;
@@ -65,13 +66,20 @@ p { line-height: 1.5; }
 fieldset { min-width: 0; }
 legend { font-weight: 700; padding: 0 .4rem; }
 .form-stack { display: grid; gap: 1rem; max-width: 52rem; }
-.form-stack label, .filter-form label { display: grid; gap: .35rem; }
+.form-stack label, .filter-form label, .form-grid label { display: grid; gap: .35rem; min-width: 0; }
 .form-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .form-grid .span-2 { grid-column: span 2; }
-input, select, textarea { border: 1px solid currentColor; border-radius: .25rem; max-width: 100%; padding: .55rem; }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  border: 1px solid currentColor;
+  border-radius: .25rem;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: .55rem;
+  width: 100%;
+}
 textarea { resize: vertical; }
 .checkbox-label { align-items: center; display: flex !important; gap: .5rem !important; }
-.checkbox-label input { min-height: auto; }
+.checkbox-label input { min-height: auto; width: auto; }
 
 .filter-form { align-items: end; display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
 .filter-form label { min-width: 10rem; }
@@ -82,6 +90,14 @@ th, td { border-bottom: 1px solid currentColor; padding: .65rem; text-align: lef
 th { font-weight: 700; }
 .empty-state { padding: 1.5rem; text-align: center; }
 .status { border: 1px solid currentColor; border-radius: 999px; display: inline-block; padding: .2rem .55rem; }
+.status-received { border-style: dotted; }
+.status-washing { border-style: dashed; }
+.status-finishing { border-style: double; }
+.status-ready { border-width: 2px; font-weight: 700; }
+.status-complete { font-weight: 700; }
+.status-unpaid { border-style: dashed; }
+.status-partial { border-style: double; }
+.status-paid { border-width: 2px; font-weight: 700; }
 .notice { border: 1px solid currentColor; margin: 1rem 0; padding: .75rem; }
 .notice-success { border-style: double; }
 .details-grid { display: grid; gap: .55rem 1rem; grid-template-columns: minmax(8rem, .4fr) 1fr; margin: 0; }
@@ -108,6 +124,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   outline-offset: 2px;
 }
 .payment-form { border-top: 1px solid currentColor; margin-top: 1rem; padding-top: 1rem; }
+button:disabled, .button:disabled { cursor: wait; opacity: .7; }
 
 @media (max-width: 700px) {
   .topbar { gap: .5rem; }
@@ -117,15 +134,26 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     border-top: 1px solid currentColor;
     bottom: 0;
     flex-direction: row;
-    justify-content: space-around;
     overflow-x: auto;
     padding: .45rem .2rem;
+    scroll-padding-inline: .5rem;
+    scroll-snap-type: x proximity;
     top: auto;
     width: 100%;
     z-index: 2;
   }
-  .navigation a { font-size: .75rem; padding: .5rem .3rem; text-align: center; white-space: nowrap; }
-  .navigation { justify-content: flex-start; }
+  .navigation a {
+    align-items: center;
+    display: flex;
+    flex: 0 0 auto;
+    font-size: .75rem;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: .5rem .45rem;
+    scroll-snap-align: start;
+    text-align: center;
+    white-space: nowrap;
+  }
   .main-content { margin: 0; padding: 1rem .75rem 5rem; }
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .span-2 { grid-column: auto; }
@@ -136,11 +164,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 }
 
 @media print {
+  @page { margin: 12mm; }
   body { min-height: 0; }
   .topbar, .navigation, .footer, .print-button, .notice, .report-filter { display: none !important; }
   .main-content, .login-main { margin: 0; max-width: none; padding: 0; }
   .document, .label-document { border: 0; margin: 0; max-width: none; }
   .table-wrap { overflow: visible; }
   table { min-width: 0; }
+  thead { display: table-header-group; }
+  tr, .card { break-inside: avoid; page-break-inside: avoid; }
   th, td { padding: .35rem; }
 }

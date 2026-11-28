@@ -13,7 +13,7 @@
   <header class="topbar">
     <a class="brand" href="/">Vanessa Laundry</a>
     <span class="signed-in">Masuk sebagai {{.User.Name}}</span>
-    <form method="post" action="/logout">
+    <form method="post" action="/logout" data-submit-feedback>
       <input type="hidden" name="csrf" value="{{.CSRF}}">
       <button class="button button-quiet" type="submit">Keluar</button>
     </form>
