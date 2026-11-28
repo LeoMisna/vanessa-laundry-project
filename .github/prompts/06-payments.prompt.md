@@ -1,0 +1,2 @@
+# Pembayaran
+Implementasikan UC09. Catat tanggal, metode Tunai/Transfer, jumlah, catatan. Default jumlah = sisa tagihan. Dukung pembayaran sebagian. Hitung status Belum Bayar/Sebagian/Lunas dan sisa tagihan dari total order dikurangi akumulasi pembayaran; jangan menyimpan nilai turunan sebagai sumber data kedua. Pemasukan laporan memakai tanggal bayar. Gunakan transaksi; uji belum bayar, sebagian, lunas, dan input tidak valid. Jika kebijakan kelebihan bayar belum jelas, tanyakan.
