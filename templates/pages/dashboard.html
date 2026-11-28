@@ -18,7 +18,8 @@
       <tr>
         <td><a href="/orders/{{.ID}}">{{.Number}}</a></td><td>{{.CustomerName}}</td>
         <td>{{range .Items}}{{.ServiceName}}{{end}}</td><td>{{date .CreatedAt}}</td>
-        <td><span class="status">{{.Status}}</span></td><td>{{paymentStatus .}}</td>
+        <td><span class="status {{orderStatusClass .Status}}">{{.Status}}</span></td>
+        <td><span class="status {{paymentStatusClass .}}">{{paymentStatus .}}</span></td>
       </tr>
     {{else}}<tr><td class="empty-state" colspan="6">Belum ada order.</td></tr>{{end}}</tbody>
   </table></div>

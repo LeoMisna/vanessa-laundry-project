@@ -1,6 +1,6 @@
 {{define "content"}}
 <div class="page-heading"><div><h1>{{if .Data.Editing}}Ubah Layanan{{else}}Layanan Baru{{end}}</h1><p>Masukkan harga yang sudah ditetapkan pemilik.</p></div></div>
-<form method="post" action="{{if .Data.Editing}}/services/{{.Data.Service.ID}}{{else}}/services{{end}}" class="form-stack">
+<form method="post" action="{{if .Data.Editing}}/services/{{.Data.Service.ID}}{{else}}/services{{end}}" class="form-stack" data-submit-feedback>
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <label>Nama layanan<input name="name" value="{{.Data.Service.Name}}" maxlength="60" required></label>
   <label>Kategori<select name="category" required>{{range .Data.Categories}}<option value="{{.}}" {{if eq $.Data.Service.Category .}}selected{{end}}>{{.}}</option>{{end}}</select></label>

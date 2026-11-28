@@ -26,48 +26,73 @@ func TestValidateOrderRequiresDeliveryAddressAndExclusiveCustomer(t *testing.T) 
 
 func TestValidatePaymentSupportsPartialAndRejectsOverpayment(t *testing.T) {
 	today := time.Date(2026, time.November, 28, 0, 0, 0, 0, time.FixedZone("WIB", 7*60*60))
-	if err := ValidatePayment("2026-11-28", "Tunai", 4000, "", 10000, today); err != nil {
-		t.Fatalf("pembayaran sebagian yang valid ditolak: %v", err)
-	}
-	if err := ValidatePayment("2026-11-28", "Tunai", 10000, "", 10000, today); err != nil {
-		t.Fatalf("pelunasan tepat sesuai sisa ditolak: %v", err)
-	}
-	if err := ValidatePayment("2026-11-28", "Transfer", 10001, "", 10000, today); !errors.Is(err, ErrPaymentExceedsBalance) {
-		t.Fatalf("kelebihan bayar = %v; want ErrPaymentExceedsBalance", err)
-	}
-	for _, test := range []struct {
-		date   string
-		method string
-		amount int64
-		note   string
+	tests := []struct {
+		name    string
+		date    string
+		method  string
+		amount  int64
+		note    string
+		balance int64
+		wantErr error
 	}{
-		{"2026-11-29", "Tunai", 1, ""},
-		{"2026-11-28", "QRIS", 1, ""},
-		{"2026-11-28", "Tunai", 0, ""},
-		{"2026-11-28", "Tunai", 1, string(make([]byte, 101))},
-	} {
-		if err := ValidatePayment(test.date, test.method, test.amount, test.note, 10000, today); err == nil {
-			t.Errorf("pembayaran tidak valid seharusnya ditolak: %+v", test)
-		}
+		{"pembayaran sebagian", "2026-11-28", "Tunai", 4000, "", 10000, nil},
+		{"pelunasan tepat sesuai sisa", "2026-11-28", "Transfer", 10000, "Lunas", 10000, nil},
+		{"nominal maksimum yang valid", "2026-11-28", "Tunai", 999_999_999_999, "", 999_999_999_999, nil},
+		{"kelebihan bayar", "2026-11-28", "Transfer", 10001, "", 10000, ErrPaymentExceedsBalance},
+		{"saldo sudah lunas", "2026-11-28", "Tunai", 1, "", 0, ErrPaymentExceedsBalance},
+		{"tanggal masa depan", "2026-11-29", "Tunai", 1, "", 10000, ErrInvalidPayment},
+		{"tanggal kalender tidak valid", "2026-02-30", "Tunai", 1, "", 10000, ErrInvalidPayment},
+		{"metode tidak didukung", "2026-11-28", "QRIS", 1, "", 10000, ErrInvalidPayment},
+		{"nominal nol", "2026-11-28", "Tunai", 0, "", 10000, ErrInvalidPayment},
+		{"nominal melebihi batas database", "2026-11-28", "Tunai", 1_000_000_000_000, "", 1_000_000_000_000, ErrInvalidPayment},
+		{"saldo negatif", "2026-11-28", "Tunai", 1, "", -1, ErrInvalidPayment},
+		{"catatan terlalu panjang", "2026-11-28", "Tunai", 1, string(make([]byte, 101)), 10000, ErrInvalidPayment},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := ValidatePayment(test.date, test.method, test.amount, test.note, test.balance, today)
+			if !errors.Is(err, test.wantErr) {
+				t.Fatalf("ValidatePayment() = %v; want error %v", err, test.wantErr)
+			}
+		})
 	}
 }
 
 func TestValidateExpenseRequiresMachineForServiceCategory(t *testing.T) {
 	today := time.Date(2026, time.November, 28, 0, 0, 0, 0, time.FixedZone("WIB", 7*60*60))
-	if err := ValidateExpense("2026-11-28", 4, 0, 50000, "Servis", "Servis Mesin", today); err == nil {
-		t.Fatal("servis mesin tanpa mesin harus ditolak")
+	tests := []struct {
+		name        string
+		date        string
+		categoryID  int64
+		machineID   int64
+		amount      int64
+		description string
+		category    string
+		valid       bool
+	}{
+		{"servis dengan mesin", "2026-11-28", 4, 1, 50000, "Servis", "Servis Mesin", true},
+		{"kategori lain tanpa mesin", "2026-11-28", 1, 0, 50000, "Beli bahan", "Bahan", true},
+		{"servis tanpa mesin", "2026-11-28", 4, 0, 50000, "Servis", "Servis Mesin", false},
+		{"kategori lain dengan mesin", "2026-11-28", 1, 1, 50000, "Beli bahan", "Bahan", false},
+		{"tanggal masa depan", "2026-11-29", 1, 0, 50000, "Beli bahan", "Bahan", false},
+		{"tanggal tidak valid", "2026-02-30", 1, 0, 50000, "Beli bahan", "Bahan", false},
+		{"kategori tidak terdaftar", "2026-11-28", 99, 0, 50000, "Pengeluaran", "", false},
+		{"id kategori tidak valid", "2026-11-28", 0, 0, 50000, "Pengeluaran", "Bahan", false},
+		{"nominal maksimum", "2026-11-28", 1, 0, 999_999_999_999, "Beli bahan", "Bahan", true},
+		{"nominal nol", "2026-11-28", 1, 0, 0, "Beli bahan", "Bahan", false},
+		{"nominal negatif", "2026-11-28", 1, 0, -1, "Beli bahan", "Bahan", false},
+		{"nominal melebihi batas database", "2026-11-28", 1, 0, 1_000_000_000_000, "Beli bahan", "Bahan", false},
+		{"deskripsi kosong", "2026-11-28", 1, 0, 50000, " ", "Bahan", false},
+		{"deskripsi terlalu panjang", "2026-11-28", 1, 0, 50000, string(make([]byte, 121)), "Bahan", false},
 	}
-	if err := ValidateExpense("2026-11-28", 4, 1, 50000, "Servis", "Servis Mesin", today); err != nil {
-		t.Fatalf("servis dengan mesin harus valid: %v", err)
-	}
-	if err := ValidateExpense("2026-11-28", 1, 1, 50000, "Beli bahan", "Bahan", today); err == nil {
-		t.Fatal("kategori selain servis tidak boleh mengikat mesin")
-	}
-	if err := ValidateExpense("2026-11-29", 1, 0, 50000, "Beli bahan", "Bahan", today); err == nil {
-		t.Fatal("tanggal pengeluaran masa depan harus ditolak")
-	}
-	if err := ValidateExpense("2026-11-28", 99, 0, 50000, "Pengeluaran", "", today); err == nil {
-		t.Fatal("kategori yang tidak terdaftar harus ditolak")
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := ValidateExpense(test.date, test.categoryID, test.machineID, test.amount,
+				test.description, test.category, today)
+			if (err == nil) != test.valid {
+				t.Fatalf("ValidateExpense() = %v; valid = %t", err, test.valid)
+			}
+		})
 	}
 }
 

@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const button = form.querySelector('button[type="submit"]');
       if (button) {
         button.disabled = true;
-        button.textContent = "Menyimpan...";
+        button.textContent = "Memproses...";
       }
     });
   });

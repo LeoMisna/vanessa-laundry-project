@@ -66,10 +66,7 @@ func (a *App) recordPayment(w http.ResponseWriter, r *http.Request) {
 	note := strings.TrimSpace(r.FormValue("note"))
 	today := helper.BusinessDate(time.Now())
 	date, method := r.FormValue("date"), r.FormValue("method")
-	balance := order.Total - order.Paid
-	if balance < 0 {
-		balance = 0
-	}
+	balance := helper.RemainingBalance(order.Total, order.Paid)
 	if err := service.ValidatePayment(date, method, amount, note, balance, today); err != nil {
 		a.render(w, r, "order_detail", "Detail Order", order, paymentValidationMessage(err), http.StatusBadRequest)
 		return

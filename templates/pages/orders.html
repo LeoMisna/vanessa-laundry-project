@@ -30,7 +30,8 @@
         <td><a href="/orders/{{.ID}}">{{.Number}}</a></td>
         <td>{{.CustomerName}}</td><td>{{if .Items}}{{(index .Items 0).ServiceName}}{{end}}</td>
         <td>{{date .CreatedAt}}</td><td>{{date .EstimatedAt}}</td>
-        <td><span class="status">{{.Status}}</span></td><td>{{paymentStatus .}}</td>
+        <td><span class="status {{orderStatusClass .Status}}">{{.Status}}</span></td>
+        <td><span class="status {{paymentStatusClass .}}">{{paymentStatus .}}</span></td>
       </tr>
       {{else}}
       <tr><td class="empty-state" colspan="7">Belum ada order yang sesuai.</td></tr>

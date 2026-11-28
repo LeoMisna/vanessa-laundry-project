@@ -44,8 +44,8 @@
     <thead><tr><th>No. Order</th><th>Pelanggan</th><th>Layanan</th><th>Masuk</th><th>Estimasi</th><th>Status</th><th>Pembayaran</th><th>Sisa</th></tr></thead>
     <tbody>{{range .Data.Reports.Outstanding}}
       <tr><td><a href="/orders/{{.ID}}">{{.Number}}</a></td><td>{{.CustomerName}}</td><td>{{.Services}}</td>
-        <td>{{date .CreatedAt}}</td><td>{{date .EstimatedAt}}</td><td><span class="status">{{.Status}}</span></td>
-        <td>{{paymentStatus .Order}}</td><td>{{money (remaining .Order)}}</td></tr>
+        <td>{{date .CreatedAt}}</td><td>{{date .EstimatedAt}}</td><td><span class="status {{orderStatusClass .Status}}">{{.Status}}</span></td>
+        <td><span class="status {{paymentStatusClass .Order}}">{{paymentStatus .Order}}</span></td><td>{{money (remaining .Order)}}</td></tr>
     {{else}}<tr><td class="empty-state" colspan="8">Tidak ada cucian yang belum selesai.</td></tr>{{end}}</tbody>
   </table></div>
 </section>

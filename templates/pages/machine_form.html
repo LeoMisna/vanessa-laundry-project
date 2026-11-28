@@ -1,6 +1,6 @@
 {{define "content"}}
 <div class="page-heading"><div><h1>{{if .Data.Editing}}Ubah Mesin{{else}}Mesin Baru{{end}}</h1></div></div>
-<form method="post" action="{{if .Data.Editing}}/machines/{{.Data.Machine.ID}}{{else}}/machines{{end}}" class="form-stack">
+<form method="post" action="{{if .Data.Editing}}/machines/{{.Data.Machine.ID}}{{else}}/machines{{end}}" class="form-stack" data-submit-feedback>
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <label>Nama mesin<input name="name" value="{{.Data.Machine.Name}}" maxlength="50" required></label>
   <label>Tanggal beli<input name="purchased" type="date" value="{{if not .Data.Machine.Purchased.IsZero}}{{.Data.Machine.Purchased.Format "2006-01-02"}}{{end}}"></label>
