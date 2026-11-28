@@ -225,16 +225,9 @@ func formatMoney(amount int64) string {
 }
 
 func (a *App) renderLogin(w http.ResponseWriter, r *http.Request, errorMessage string) {
-	csrf, err := a.sessions.NewLoginCSRF(w)
-	if err != nil {
-		log.Printf("buat token CSRF login: %v", err)
-		http.Error(w, "Gagal menyiapkan halaman login.", http.StatusInternalServerError)
-		return
-	}
 	data := struct {
-		CSRF  string
 		Error string
-	}{CSRF: csrf, Error: errorMessage}
+	}{Error: errorMessage}
 	var output bytes.Buffer
 	if err := a.templates["login"].ExecuteTemplate(&output, "base", PageData{
 		Title: "Masuk", Data: data, Error: errorMessage,

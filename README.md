@@ -1,6 +1,6 @@
 # Vanessa Laundry — Panduan Struktur Proyek
 
-Repository ini adalah aplikasi Sistem Informasi Manajemen Vanessa Laundry berbasis Go, `net/http`, `html/template`, dan MySQL.
+Repository ini adalah aplikasi Sistem Informasi Manajemen Vanessa Laundry berbasis Go, `net/http`, `html/template`, dan MySQL/MariaDB.
 
 Struktur `internal/` mengikuti pemisahan handler, service, repository, model, middleware, konfigurasi, dan database.
 
@@ -57,7 +57,7 @@ Service  -> menjalankan aturan bisnis dan validasi proses
 Repository -> menjalankan query SQL
    |
    v
-MySQL
+MySQL/MariaDB
 ```
 
 Model dipakai sebagai bentuk data yang dipertukarkan antar-layer. Middleware berjalan sebelum handler untuk kebutuhan seperti autentikasi dan security headers.
@@ -157,13 +157,13 @@ Nama di atas hanya contoh penamaan. Isi migration harus berasal dari perubahan s
 
 ## 5. Konfigurasi dan menjalankan aplikasi
 
-1. Pastikan Go 1.24 atau lebih baru dan MySQL 8.0.13 atau lebih baru sudah terpasang.
-2. Aktifkan MySQL dari XAMPP.
+1. Pastikan Go 1.24 atau lebih baru dan MySQL 8.0.13+ atau MariaDB 10.2.1+ sudah terpasang.
+2. Jalankan server MySQL atau MariaDB, termasuk MariaDB yang disertakan dengan XAMPP.
 3. Buat database menggunakan migration.
 4. Salin `.env.example` menjadi `.env` jika diperlukan untuk dokumentasi konfigurasi lokal.
 5. Periksa `README` dan kode `cmd/server` untuk mengetahui environment variable yang benar-benar dibaca program.
 
-File `.env` **tidak otomatis dimuat**. Program membaca environment variable proses. Jalankan command dari root repository di PowerShell; sesuaikan kredensial dan port MySQL:
+File `.env` **tidak otomatis dimuat**. Program membaca environment variable proses. Jalankan command dari root repository di PowerShell; sesuaikan kredensial dan port server MySQL/MariaDB:
 
 ```powershell
 $env:DB_DSN = "root:password@tcp(127.0.0.1:3306)/vanessa_laundry?parseTime=true&charset=utf8mb4&loc=Local"
@@ -200,9 +200,11 @@ go run ./cmd/server
 
 Buka `http://localhost:8080`.
 
+Login memakai username/password dengan verifikasi bcrypt dan cookie session bertanda tangan yang berlaku 8 jam. Form login tidak memakai token CSRF terpisah; CSRF tetap diwajibkan pada operasi POST terautentikasi, termasuk logout. MFA tidak diterapkan.
+
 Server memerlukan `APP_SECRET` minimal 32 karakter. Untuk produksi gunakan secret acak, `APP_ENV=production`, HTTPS, dan secure cookie; aplikasi menolak secure cookie nonaktif pada mode produksi. `BUSINESS_PHONE` bersifat opsional karena nomor telepon usaha belum tersedia di dokumen sumber.
 
-MySQL dipilih sebagai DBMS; versi lokal belum dikonfirmasi. Migration awal memakai expression default tanggal yang memerlukan MySQL 8.0.13 atau lebih baru. Pastikan versi server sebelum menjalankan migration.
+MySQL dan MariaDB didukung. Migration awal memakai expression default tanggal; gunakan MySQL 8.0.13+ atau MariaDB 10.2.1+. Pastikan versi server sebelum menjalankan migration.
 Tanggal operasional order menggunakan zona waktu WIB (Asia/Jakarta), sesuai lokasi usaha.
 Migration lama sudah berisi layanan Kilat seharga Rp6.000. Nilai ini dipertahankan, tetapi belum dikonfirmasi pemilik dan perlu ditinjau sebelum dipakai untuk transaksi.
 
@@ -216,7 +218,7 @@ go vet -p 1 ./...
 go build -p 1 ./...
 ```
 
-Alur uji dengan MySQL: terapkan migration, seed dua akun, login sebagai pemilik, buat/edit pelanggan dan master layanan/mesin, buat order dengan satu dan beberapa layanan, periksa snapshot harga dan estimasi, catat pembayaran sebagian lalu pelunasan, pastikan pembayaran melebihi sisa ditolak, cetak nota/label, majukan status satu per satu, catat pengeluaran biasa dan servis dengan mesin, lalu bandingkan dasbor/laporan dengan transaksi. Ubah rentang laporan dan gunakan fungsi cetak browser. Periksa timeline status dan pengguna pada setiap perubahan.
+Alur uji dengan MySQL/MariaDB: terapkan migration, seed dua akun, login sebagai pemilik, buat/edit pelanggan dan master layanan/mesin, buat order dengan satu dan beberapa layanan, periksa snapshot harga dan estimasi, catat pembayaran sebagian lalu pelunasan, pastikan pembayaran melebihi sisa ditolak, cetak nota/label, majukan status satu per satu, catat pengeluaran biasa dan servis dengan mesin, lalu bandingkan dasbor/laporan dengan transaksi. Ubah rentang laporan dan gunakan fungsi cetak browser. Periksa timeline status dan pengguna pada setiap perubahan.
 
 ## 6. Cara bekerja bersama tim
 
@@ -269,6 +271,6 @@ Setiap anggota sebaiknya membuat perubahan pada file milik fiturnya. Jika perlu 
 
 ## 9. Status implementasi
 
-Fitur yang tersedia: autentikasi akun pemilik, konfigurasi dan migration MySQL, CRUD pelanggan/layanan/mesin, order multi-layanan dengan snapshot harga, nota dan label cetak, pencarian/filter order, transisi dan riwayat status, pencatatan pembayaran, pencatatan pengeluaran, dasbor, dan laporan operasional/manajemen. Test unit mencakup validasi aturan order, pembayaran, pengeluaran, status, sesi, password, dan pemisahan SQL migration.
+Fitur yang tersedia: autentikasi akun pemilik, konfigurasi dan migration MySQL/MariaDB, CRUD pelanggan/layanan/mesin, order multi-layanan dengan snapshot harga, nota dan label cetak, pencarian/filter order, transisi dan riwayat status, pencatatan pembayaran, pencatatan pengeluaran, dasbor, dan laporan operasional/manajemen. Test unit mencakup validasi aturan order, pembayaran, pengeluaran, status, sesi, password, dan pemisahan SQL migration.
 
 Laporan dapat dicetak atau disimpan sebagai PDF menggunakan dialog cetak browser. Laporan pendapatan per layanan dan pelanggan dikelompokkan berdasarkan tanggal order; pemasukan kas dan laba bersih tetap menggunakan tanggal pembayaran dikurangi tanggal pengeluaran. Ambang rekomendasi servis dapat diubah pada filter laporan (default 50%, berlaku untuk laporan yang sedang diminta).
