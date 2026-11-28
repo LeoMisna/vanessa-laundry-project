@@ -18,11 +18,11 @@ func TestTemplatesLoadAndProtectedRoutesRequireSession(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	request := httptest.NewRequest(http.MethodGet, "/orders", nil)
+	request := httptest.NewRequest(http.MethodGet, "/", nil)
 	response := httptest.NewRecorder()
 	app.Handler().ServeHTTP(response, request)
 	if response.Code != http.StatusSeeOther || response.Header().Get("Location") != "/login" {
-		t.Fatalf("akses tanpa login = %d, Location %q", response.Code, response.Header().Get("Location"))
+		t.Fatalf("akses dashboard tanpa login = %d, Location %q", response.Code, response.Header().Get("Location"))
 	}
 	cookieResponse := httptest.NewRecorder()
 	if _, err := app.sessions.Set(cookieResponse, model.User{ID: 1, Name: "Pemilik"}); err != nil {
@@ -221,15 +221,23 @@ func TestExpenseDateRange(t *testing.T) {
 	}
 }
 
-func TestLoginPageRendersCSRFForm(t *testing.T) {
+func TestLoginPageRendersCredentialFieldsWithoutLoginCSRF(t *testing.T) {
 	app, err := newTestApp(t)
 	if err != nil {
 		t.Fatal(err)
 	}
 	response := httptest.NewRecorder()
 	app.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/login", nil))
-	if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), `name="csrf"`) {
+	if response.Code != http.StatusOK ||
+		!strings.Contains(response.Body.String(), `name="username"`) ||
+		!strings.Contains(response.Body.String(), `name="password"`) ||
+		strings.Contains(response.Body.String(), `name="csrf"`) {
 		t.Fatalf("halaman login gagal dirender: status %d, body %s", response.Code, response.Body.String())
+	}
+	for _, cookie := range response.Result().Cookies() {
+		if cookie.Name == "vanessa_login_csrf" {
+			t.Fatal("form login tidak seharusnya membuat cookie CSRF terpisah")
+		}
 	}
 }
 

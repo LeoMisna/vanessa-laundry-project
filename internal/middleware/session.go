@@ -18,7 +18,6 @@ import (
 )
 
 const sessionCookie = "vanessa_session"
-const loginCSRFCookie = "vanessa_login_csrf"
 const sessionDuration = 8 * time.Hour
 
 type SessionManager struct {
@@ -46,23 +45,6 @@ func NewSessionManager(secret []byte, secure bool) *SessionManager {
 	return &SessionManager{secret: append([]byte(nil), secret...), secure: secure}
 }
 
-func (m *SessionManager) NewLoginCSRF(w http.ResponseWriter) (string, error) {
-	token, err := randomToken()
-	if err != nil {
-		return "", err
-	}
-	http.SetCookie(w, &http.Cookie{
-		Name: loginCSRFCookie, Value: token, Path: "/", MaxAge: 600,
-		HttpOnly: true, Secure: m.secure, SameSite: http.SameSiteLaxMode,
-	})
-	return token, nil
-}
-
-func (m *SessionManager) ValidateLoginCSRF(r *http.Request, submitted string) bool {
-	cookie, err := r.Cookie(loginCSRFCookie)
-	return err == nil && submitted != "" && subtle.ConstantTimeCompare([]byte(cookie.Value), []byte(submitted)) == 1
-}
-
 func (m *SessionManager) Set(w http.ResponseWriter, user model.User) (string, error) {
 	expiry := time.Now().Add(sessionDuration)
 	csrf, err := randomToken()
@@ -80,10 +62,6 @@ func (m *SessionManager) Set(w http.ResponseWriter, user model.User) (string, er
 		Name: sessionCookie, Value: value, Path: "/", Expires: expiry,
 		MaxAge: int(sessionDuration.Seconds()), HttpOnly: true, Secure: m.secure,
 		SameSite: http.SameSiteLaxMode,
-	})
-	http.SetCookie(w, &http.Cookie{
-		Name: loginCSRFCookie, Value: "", Path: "/", MaxAge: -1,
-		HttpOnly: true, Secure: m.secure, SameSite: http.SameSiteLaxMode,
 	})
 	return payload.CSRF, nil
 }

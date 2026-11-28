@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"strings"
 
 	"github.com/caesar-john/vanessa-laundry-project/internal/service"
 )
@@ -14,11 +15,17 @@ func (a *App) loginForm(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) login(w http.ResponseWriter, r *http.Request) {
-	if err := r.ParseForm(); err != nil || !a.sessions.ValidateLoginCSRF(r, r.FormValue("csrf")) {
-		http.Error(w, "Permintaan tidak valid. Muat ulang halaman dan coba lagi.", http.StatusForbidden)
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "Form login tidak valid.", http.StatusBadRequest)
 		return
 	}
-	user, err := a.auth.Authenticate(r.Context(), r.FormValue("username"), r.FormValue("password"))
+	username := strings.TrimSpace(r.FormValue("username"))
+	password := r.FormValue("password")
+	if username == "" || len(username) > 30 || password == "" || len(password) > 72 {
+		a.renderLogin(w, r, "Username atau password tidak sesuai.")
+		return
+	}
+	user, err := a.auth.Authenticate(r.Context(), username, password)
 	if err != nil {
 		if errors.Is(err, service.ErrInvalidCredentials) || errors.Is(err, sql.ErrNoRows) {
 			a.renderLogin(w, r, "Username atau password tidak sesuai.")

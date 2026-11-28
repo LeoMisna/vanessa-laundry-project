@@ -1,16 +1,16 @@
 {{define "content"}}
-<section class="login-card">
-  <h1>Masuk</h1>
-  <p>Gunakan akun pemilik untuk mengakses sistem.</p>
+<section class="login-card login-panel">
+  <p class="login-eyebrow">Vanessa Laundry</p>
+  <h1>Selamat datang</h1>
+  <p class="login-intro">Masuk dengan akun pemilik untuk mengelola operasional laundry.</p>
   <form method="post" action="/login" class="form-stack" data-submit-feedback>
-    <input type="hidden" name="csrf" value="{{.Data.CSRF}}">
     <label>Username
-      <input name="username" autocomplete="username" required maxlength="30">
+      <input name="username" autocomplete="username" required maxlength="30" autofocus>
     </label>
     <label>Password
-      <input name="password" type="password" autocomplete="current-password" required>
+      <input name="password" type="password" autocomplete="current-password" required maxlength="72">
     </label>
-    <button class="button" type="submit">Masuk</button>
+    <button class="button login-submit" type="submit">Masuk ke dashboard</button>
   </form>
 </section>
 {{end}}
