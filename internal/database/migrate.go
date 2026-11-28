@@ -95,10 +95,9 @@ func Migrate(ctx context.Context, db *sql.DB, directory string) error {
 	return nil
 }
 
-// validateDatabaseVersion memeriksa versi MySQL dan MariaDB.
+// validateDatabaseVersion memeriksa versi MySQL dan MariaDB yang didukung.
 func validateDatabaseVersion(version string) error {
 	lowerVersion := strings.ToLower(version)
-
 	isMariaDB := strings.Contains(lowerVersion, "mariadb")
 
 	parts := strings.SplitN(version, ".", 3)
@@ -129,7 +128,6 @@ func validateDatabaseVersion(version string) error {
 		return fmt.Errorf("format versi database tidak dikenali: %s", version)
 	}
 
-	// Validasi MariaDB.
 	if isMariaDB {
 		if major < 10 ||
 			(major == 10 && minor < 2) ||

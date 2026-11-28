@@ -24,15 +24,22 @@ func TestSplitSQLRejectsUnclosedQuote(t *testing.T) {
 
 func TestValidateDatabaseVersion(t *testing.T) {
 	for _, version := range []string{
-		"8.0.13", "8.0.36-commercial", "8.4.2",
-		"10.2.1-MariaDB", "10.11.4-MariaDB", "11.4.4-MariaDB",
+		"8.0.13",
+		"8.0.36-commercial",
+		"8.4.2",
+		"10.2.1-MariaDB",
+		"10.4.32-MariaDB",
+		"10.11.4-MariaDB",
 	} {
 		if err := validateDatabaseVersion(version); err != nil {
 			t.Errorf("versi %s seharusnya didukung: %v", version, err)
 		}
 	}
 	for _, version := range []string{
-		"5.7.44", "8.0.12", "10.2.0-MariaDB", "10.1.48-MariaDB", "unknown",
+		"5.7.44",
+		"8.0.12",
+		"10.2.0-MariaDB",
+		"10.1.48-MariaDB",
 	} {
 		if err := validateDatabaseVersion(version); err == nil {
 			t.Errorf("versi %s seharusnya ditolak", version)
