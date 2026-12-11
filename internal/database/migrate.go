@@ -143,9 +143,9 @@ func validateDatabaseVersion(version string) error {
 
 	// Validasi MySQL.
 	if major < 8 ||
-		(major == 8 && minor == 0 && patch < 13) {
+		(major == 8 && minor == 0 && patch < 11) {
 		return fmt.Errorf(
-			"MySQL 8.0.13 atau lebih baru diperlukan; versi terdeteksi %s",
+			"MySQL 8.0.11 atau lebih baru diperlukan; versi terdeteksi %s",
 			version,
 		)
 	}

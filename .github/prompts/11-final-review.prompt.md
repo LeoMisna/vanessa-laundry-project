@@ -1,2 +1,0 @@
-# Review Integrasi Akhir
-Review 13 use case, 10 entitas dan relasi, nomor order, kalkulasi subtotal/total/snapshot harga/estimasi, status dan histori, pembayaran sebagian/lunas, pengeluaran servis wajib mesin, dasbor, lima kelompok laporan, keamanan, responsivitas, test/lint/build/migration. Jangan refactor besar atau memperluas scope. Laporkan temuan Critical/High/Medium/Low dan hasil test sebenarnya.
