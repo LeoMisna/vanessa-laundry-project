@@ -26,15 +26,15 @@ Urutannya: **(1)** buat database di TiDB → **(2)** isi tabel dan akun dari lap
 
 ### Istilah yang akan muncul
 
-| Istilah | Artinya |
-|---|---|
-| **TiDB** | Database yang protokol dan sintaksnya kompatibel dengan MySQL. Aplikasi Go kalian tetap memakai driver MySQL yang sama. |
-| **TiDB Cloud Starter** | Paket gratisnya, tanpa kartu kredit, dikelola di cloud. Di sebagian halaman disebut *cluster*, di halaman lain *instance*; artinya sama. |
-| **DSN** | Satu baris teks berisi alamat, pengguna, dan kata sandi database. Aplikasi membacanya dari variabel `DB_DSN`. |
-| **TLS** | Koneksi terenkripsi. TiDB Cloud Starter **mewajibkannya**; di DSN ditulis `tls=true`. |
-| **Variabel lingkungan** | Pengaturan yang diberikan ke aplikasi dari luar kode (kata sandi tidak boleh ditulis di kode atau GitHub). |
-| **Render** | Layanan hosting; paket *Free* menjalankan aplikasi dari GitHub tanpa kartu kredit. |
-| **Docker/Dockerfile** | Resep untuk membungkus aplikasi dan semua berkasnya (template, static, migrasi) agar jalan sama di mana pun. |
+| Istilah                 | Artinya                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **TiDB**                | Database yang protokol dan sintaksnya kompatibel dengan MySQL. Aplikasi Go kalian tetap memakai driver MySQL yang sama.                  |
+| **TiDB Cloud Starter**  | Paket gratisnya, tanpa kartu kredit, dikelola di cloud. Di sebagian halaman disebut _cluster_, di halaman lain _instance_; artinya sama. |
+| **DSN**                 | Satu baris teks berisi alamat, pengguna, dan kata sandi database. Aplikasi membacanya dari variabel `DB_DSN`.                            |
+| **TLS**                 | Koneksi terenkripsi. TiDB Cloud Starter **mewajibkannya**; di DSN ditulis `tls=true`.                                                    |
+| **Variabel lingkungan** | Pengaturan yang diberikan ke aplikasi dari luar kode (kata sandi tidak boleh ditulis di kode atau GitHub).                               |
+| **Render**              | Layanan hosting; paket _Free_ menjalankan aplikasi dari GitHub tanpa kartu kredit.                                                       |
+| **Docker/Dockerfile**   | Resep untuk membungkus aplikasi dan semua berkasnya (template, static, migrasi) agar jalan sama di mana pun.                             |
 
 ---
 
@@ -81,6 +81,7 @@ git push
 **3.1 Daftar.** Buka situs TiDB Cloud, klik daftar (sign up), dan masuk dengan akun Google atau GitHub. Kartu kredit tidak diminta untuk Starter.
 
 **3.2 Buat instance Starter.**
+
 1. Di halaman **Clusters** / **My TiDB**, klik **Create Cluster** (atau **Create Instance**).
 2. Pastikan jenisnya **Starter** (biasanya sudah terpilih).
 3. Beri nama, misalnya `vanessa-laundry`.
@@ -88,11 +89,12 @@ git push
 5. Klik **Create**. Pembuatannya sekitar setengah menit.
 
 **3.3 Buka halaman koneksi.** Klik nama instance, lalu klik **Connect** di pojok kanan atas. Pada dialog:
+
 - **Connection Type**: `Public`
 - **Connect With**: `General` (atau `Go`)
 - **Branch**: `main`
 
-Bila ada pesan bahwa *public endpoint* sedang diaktifkan, tunggu sampai selesai.
+Bila ada pesan bahwa _public endpoint_ sedang diaktifkan, tunggu sampai selesai.
 
 **3.4 Buat kata sandi.** Klik **Generate Password** (atau **Set Root Password**). Kata sandi hanya **tampil sekali**, jadi salin ke catatan. Bila tidak membuat kata sandi, kamu tidak bisa terhubung.
 
@@ -100,27 +102,27 @@ Bila ada pesan bahwa *public endpoint* sedang diaktifkan, tunggu sampai selesai.
 
 **3.5 Catat empat nilai dari dialog:**
 
-| Nilai | Contoh bentuk | Dari mana |
-|---|---|---|
-| Host | `gateway01.ap-southeast-1.prod.aws.tidbcloud.com` | dialog Connect |
-| Port | `4000` | dialog Connect |
-| User | `abc123xyz.root` (**ada awalan** sebelum `.root`) | dialog Connect |
-| Database | `test` | dialog Connect (database bawaan) |
+| Nilai    | Contoh bentuk                                     | Dari mana                        |
+| -------- | ------------------------------------------------- | -------------------------------- |
+| Host     | `gateway01.ap-southeast-1.prod.aws.tidbcloud.com` | dialog Connect                   |
+| Port     | `4000`                                            | dialog Connect                   |
+| User     | `abc123xyz.root` (**ada awalan** sebelum `.root`) | dialog Connect                   |
+| Database | `test`                                            | dialog Connect (database bawaan) |
 
 ---
 
 ## 4. Izinkan koneksi (langkah yang sering terlewat)
 
-TiDB Cloud Starter hanya menerima koneksi dari alamat IP yang ada di daftar izin (*IP access list / firewall rules*). Tanpa langkah ini, koneksi akan **timeout**.
+TiDB Cloud Starter hanya menerima koneksi dari alamat IP yang ada di daftar izin (_IP access list / firewall rules_). Tanpa langkah ini, koneksi akan **timeout**.
 
 1. Di halaman instance, buka **Settings** → **Networking**.
 2. Pastikan **Public Endpoint** dalam keadaan **Enable**.
 3. Klik **Add IP Address** dan tambahkan:
-   - **IP laptop kamu** (tombol seperti *Add Current IP*), untuk migrasi dan uji lokal.
-   - **Akses dari mana saja** (*Allow access from anywhere*, yaitu `0.0.0.0/0`), untuk Render. Alamat IP keluar Render paket gratis tidak tetap, sehingga sulit didaftarkan satu per satu.
+   - **IP laptop kamu** (tombol seperti _Add Current IP_), untuk migrasi dan uji lokal.
+   - **Akses dari mana saja** (_Allow access from anywhere_, yaitu `0.0.0.0/0`), untuk Render. Alamat IP keluar Render paket gratis tidak tetap, sehingga sulit didaftarkan satu per satu.
 4. Simpan.
 
-**Soal keamanan:** TiDB menandai opsi "dari mana saja" sebagai berisiko. Untuk tugas kuliah ini risikonya bisa diterima bila kamu memakai **kata sandi acak yang kuat** (koneksi sudah terenkripsi TLS) dan **menghapus aturan `0.0.0.0/0` serta mengganti kata sandi setelah penilaian selesai**. Jika di dasbor Render service kamu tersedia daftar *outbound IP*, kamu boleh memakai daftar itu sebagai ganti `0.0.0.0/0`.
+**Soal keamanan:** TiDB menandai opsi "dari mana saja" sebagai berisiko. Untuk tugas kuliah ini risikonya bisa diterima bila kamu memakai **kata sandi acak yang kuat** (koneksi sudah terenkripsi TLS) dan **menghapus aturan `0.0.0.0/0` serta mengganti kata sandi setelah penilaian selesai**. Jika di dasbor Render service kamu tersedia daftar _outbound IP_, kamu boleh memakai daftar itu sebagai ganti `0.0.0.0/0`.
 
 ---
 
@@ -138,14 +140,14 @@ Contoh bentuk (ganti dengan nilai milikmu):
 abc123xyz.root:KataSandi1234567890@tcp(gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000)/test?parseTime=true&charset=utf8mb4&tls=true
 ```
 
-| Bagian | Isi |
-|---|---|
-| `abc123xyz.root` | User lengkap **beserta awalan** |
-| `KataSandi1234567890` | Kata sandi dari langkah 3.4 |
-| `gateway01...com:4000` | Host dan port |
-| `test` | Nama database |
-| `parseTime=true` | **Wajib**: agar tanggal terbaca benar oleh aplikasi |
-| `tls=true` | **Wajib**: TiDB Starter hanya menerima koneksi terenkripsi |
+| Bagian                 | Isi                                                        |
+| ---------------------- | ---------------------------------------------------------- |
+| `abc123xyz.root`       | User lengkap **beserta awalan**                            |
+| `KataSandi1234567890`  | Kata sandi dari langkah 3.4                                |
+| `gateway01...com:4000` | Host dan port                                              |
+| `test`                 | Nama database                                              |
+| `parseTime=true`       | **Wajib**: agar tanggal terbaca benar oleh aplikasi        |
+| `tls=true`             | **Wajib**: TiDB Starter hanya menerima koneksi terenkripsi |
 
 Simpan DSN di catatan pribadi. **Jangan** menaruhnya di repositori.
 
@@ -218,31 +220,32 @@ Bila gagal di sini, lihat bagian 11 (pemecahan masalah) sebelum lanjut.
 **8.1 Daftar** di Render dengan akun GitHub (tanpa kartu kredit).
 
 **8.2 Buat Web Service.**
+
 1. Klik **New +** → **Web Service**.
 2. Pilih **Build and deploy from a Git repository**, hubungkan GitHub, dan beri izin ke repositori proyek.
 3. Pilih repositori dan klik **Connect**.
 
 **8.3 Isi pengaturan:**
 
-| Kolom | Nilai |
-|---|---|
-| Name | `vanessa-laundry` (menjadi bagian alamat URL) |
-| Region | Singapore (samakan dengan region TiDB) |
-| Branch | `main` |
-| Language/Runtime | **Docker** (terdeteksi dari `Dockerfile`) |
-| Instance Type | **Free** |
+| Kolom            | Nilai                                         |
+| ---------------- | --------------------------------------------- |
+| Name             | `vanessa-laundry` (menjadi bagian alamat URL) |
+| Region           | Singapore (samakan dengan region TiDB)        |
+| Branch           | `main`                                        |
+| Language/Runtime | **Docker** (terdeteksi dari `Dockerfile`)     |
+| Instance Type    | **Free**                                      |
 
-**8.4 Tambahkan Environment Variables** (klik *Add Environment Variable*):
+**8.4 Tambahkan Environment Variables** (klik _Add Environment Variable_):
 
-| Key | Value |
-|---|---|
-| `DB_DSN` | DSN dari bagian 5 |
-| `APP_SECRET` | secret dari 6.1 (minimal 32 karakter) |
-| `APP_ENV` | `production` |
-| `APP_ADDR` | `:10000` |
-| `BUSINESS_PHONE` | (opsional) nomor telepon untuk nota |
+| Key              | Value                                 |
+| ---------------- | ------------------------------------- |
+| `DB_DSN`         | DSN dari bagian 5                     |
+| `APP_SECRET`     | secret dari 6.1 (minimal 32 karakter) |
+| `APP_ENV`        | `production`                          |
+| `APP_ADDR`       | `:10000`                              |
+| `BUSINESS_PHONE` | (opsional) nomor telepon untuk nota   |
 
-Mengapa `APP_ADDR=:10000`: Render mengirim lalu-lintas ke port 10000 secara bawaan, dan aplikasi harus mendengarkan di port itu. `APP_ENV=production` membuat cookie sesi bertanda *Secure*, yang aman karena Render menyajikan HTTPS.
+Mengapa `APP_ADDR=:10000`: Render mengirim lalu-lintas ke port 10000 secara bawaan, dan aplikasi harus mendengarkan di port itu. `APP_ENV=production` membuat cookie sesi bertanda _Secure_, yang aman karena Render menyajikan HTTPS.
 
 **8.5 Klik Create Web Service.** Render akan membangun image Docker (beberapa menit). Pantau tab **Logs**. Deploy berhasil ketika status berubah menjadi **Live**.
 
@@ -265,31 +268,31 @@ Mengapa `APP_ADDR=:10000`: Render mengirim lalu-lintas ke port 10000 secara bawa
 
 ## 10. Hal yang harus dipahami tentang paket gratis
 
-| Hal | Dampak | Yang harus dilakukan |
-|---|---|---|
-| Render gratis **tidur** setelah sekitar 15 menit tanpa trafik | Permintaan pertama bisa lambat sekitar satu menit | Buka URL **2–3 menit sebelum presentasi** dan klik beberapa halaman |
-| TiDB Starter punya **kuota bulanan** dan bisa melambat saat pertama diakses | Bila kuota habis, koneksi baru bisa ditolak | Cukup untuk demo dan uji pengguna; jangan uji beban |
-| Kebijakan gratis bisa berubah | Layanan bisa berubah syarat | Cek halaman harga TiDB Cloud dan Render sebelum hari presentasi |
-| Internet di ruang presentasi | Demo daring bisa gagal | Siapkan **video demo** dan cara menjalankan **lokal** sebagai cadangan |
-| Data demo | Data di TiDB tetap ada walau aplikasi tidur | Isi data contoh (nama disamarkan) lewat aplikasi sebelum demo |
+| Hal                                                                         | Dampak                                            | Yang harus dilakukan                                                   |
+| --------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
+| Render gratis **tidur** setelah sekitar 15 menit tanpa trafik               | Permintaan pertama bisa lambat sekitar satu menit | Buka URL **2–3 menit sebelum presentasi** dan klik beberapa halaman    |
+| TiDB Starter punya **kuota bulanan** dan bisa melambat saat pertama diakses | Bila kuota habis, koneksi baru bisa ditolak       | Cukup untuk demo dan uji pengguna; jangan uji beban                    |
+| Kebijakan gratis bisa berubah                                               | Layanan bisa berubah syarat                       | Cek halaman harga TiDB Cloud dan Render sebelum hari presentasi        |
+| Internet di ruang presentasi                                                | Demo daring bisa gagal                            | Siapkan **video demo** dan cara menjalankan **lokal** sebagai cadangan |
+| Data demo                                                                   | Data di TiDB tetap ada walau aplikasi tidur       | Isi data contoh (nama disamarkan) lewat aplikasi sebelum demo          |
 
 ---
 
 ## 11. Pemecahan masalah
 
-| Gejala | Penyebab paling mungkin | Solusi |
-|---|---|---|
-| `Error 1045: Access denied` | User tanpa awalan, atau kata sandi salah | Pakai user lengkap `awalan.root`; generate ulang kata sandi lalu perbarui DSN |
-| `dial tcp ...: i/o timeout` | IP belum diizinkan atau Public Endpoint belum aktif | Ulangi bagian 4 (tambahkan IP laptop dan `0.0.0.0/0`) |
-| `invalid DSN: missing the slash separating the database name` | Kata sandi memuat karakter khusus | Generate ulang sampai hanya huruf dan angka |
-| `x509: certificate ... unknown authority` | Sertifikat TLS tidak dikenali | Pastikan `tls=true`; bila tetap gagal, kabari saya (perlu sertifikat CA khusus) |
-| `APP_SECRET wajib diisi dengan minimal 32 karakter` | Secret kosong atau pendek | Isi `APP_SECRET` (6.1 menghasilkan 64 karakter) |
-| Migrasi gagal di foreign key | Versi TiDB lama | Cek `SELECT VERSION();`; kabari saya bila kurang dari 8.5 |
-| Render: `No open ports detected` | Aplikasi tidak mendengarkan di 10000 | Isi `APP_ADDR=:10000` |
-| Render: build gagal di `go mod download` | `go.sum` tidak ikut di-push | Pastikan `go.mod` dan `go.sum` ada di repositori |
-| Render: service langsung berhenti (`exited`) | Variabel wajib kosong atau DSN salah | Baca baris terakhir di tab **Logs**; perbaiki variabel |
-| Login gagal di Render, berhasil di laptop | Akun dibuat di database lain, atau DSN Render beda dengan DSN laptop | Samakan DSN; ulangi 6.3 pada database yang sama |
-| Halaman lama sekali terbuka lalu normal | Instans bangun dari tidur | Wajar; hangatkan sebelum presentasi |
+| Gejala                                                        | Penyebab paling mungkin                                              | Solusi                                                                          |
+| ------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `Error 1045: Access denied`                                   | User tanpa awalan, atau kata sandi salah                             | Pakai user lengkap `awalan.root`; generate ulang kata sandi lalu perbarui DSN   |
+| `dial tcp ...: i/o timeout`                                   | IP belum diizinkan atau Public Endpoint belum aktif                  | Ulangi bagian 4 (tambahkan IP laptop dan `0.0.0.0/0`)                           |
+| `invalid DSN: missing the slash separating the database name` | Kata sandi memuat karakter khusus                                    | Generate ulang sampai hanya huruf dan angka                                     |
+| `x509: certificate ... unknown authority`                     | Sertifikat TLS tidak dikenali                                        | Pastikan `tls=true`; bila tetap gagal, kabari saya (perlu sertifikat CA khusus) |
+| `APP_SECRET wajib diisi dengan minimal 32 karakter`           | Secret kosong atau pendek                                            | Isi `APP_SECRET` (6.1 menghasilkan 64 karakter)                                 |
+| Migrasi gagal di foreign key                                  | Versi TiDB lama                                                      | Cek `SELECT VERSION();`; kabari saya bila kurang dari 8.5                       |
+| Render: `No open ports detected`                              | Aplikasi tidak mendengarkan di 10000                                 | Isi `APP_ADDR=:10000`                                                           |
+| Render: build gagal di `go mod download`                      | `go.sum` tidak ikut di-push                                          | Pastikan `go.mod` dan `go.sum` ada di repositori                                |
+| Render: service langsung berhenti (`exited`)                  | Variabel wajib kosong atau DSN salah                                 | Baca baris terakhir di tab **Logs**; perbaiki variabel                          |
+| Login gagal di Render, berhasil di laptop                     | Akun dibuat di database lain, atau DSN Render beda dengan DSN laptop | Samakan DSN; ulangi 6.3 pada database yang sama                                 |
+| Halaman lama sekali terbuka lalu normal                       | Instans bangun dari tidur                                            | Wajar; hangatkan sebelum presentasi                                             |
 
 Saat meminta bantuan, **jangan tempel DSN atau kata sandi**; sensor bagian kata sandinya.
 
@@ -305,10 +308,10 @@ Saat meminta bantuan, **jangan tempel DSN atau kata sandi**; sensor bagian kata 
 
 ## 13. Ringkasan cepat (contekan)
 
-| Apa | Nilai |
-|---|---|
-| Database | TiDB Cloud Starter, database `test`, port `4000`, `tls=true` |
-| `DB_DSN` | `USER.root:PASS@tcp(HOST:4000)/test?parseTime=true&charset=utf8mb4&tls=true` |
-| Dijalankan dari laptop | `go run ./cmd/migrate`, lalu `go run ./cmd/seed-admin` |
-| Env di Render | `DB_DSN`, `APP_SECRET`, `APP_ENV=production`, `APP_ADDR=:10000` |
-| Uji lokal | `go run ./cmd/server` → `http://localhost:8080` |
+| Apa                    | Nilai                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| Database               | TiDB Cloud Starter, database `test`, port `4000`, `tls=true`                 |
+| `DB_DSN`               | `USER.root:PASS@tcp(HOST:4000)/test?parseTime=true&charset=utf8mb4&tls=true` |
+| Dijalankan dari laptop | `go run ./cmd/migrate`, lalu `go run ./cmd/seed-admin`                       |
+| Env di Render          | `DB_DSN`, `APP_SECRET`, `APP_ENV=production`, `APP_ADDR=:10000`              |
+| Uji lokal              | `go run ./cmd/server` → `http://localhost:8080`                              |

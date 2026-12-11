@@ -41,7 +41,7 @@ func Load() (Config, error) {
 	}
 
 	return Config{
-		Address:       value("APP_ADDR", ":8080"),
+		Address:       listenAddress(),
 		Environment:   environment,
 		DatabaseDSN:   dsn,
 		AppSecret:     []byte(secret),
@@ -51,6 +51,16 @@ func Load() (Config, error) {
 		MigrationDir:  value("MIGRATION_DIR", "migrations"),
 		BusinessPhone: strings.TrimSpace(os.Getenv("BUSINESS_PHONE")),
 	}, nil
+}
+
+func listenAddress() string {
+	if v := strings.TrimSpace(os.Getenv("APP_ADDR")); v != "" {
+		return v
+	}
+	if p := strings.TrimSpace(os.Getenv("PORT")); p != "" {
+		return ":" + p
+	}
+	return ":8080"
 }
 
 func value(key, fallback string) string {
